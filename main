@@ -173,7 +173,7 @@ do
 	end
 	-- loads one AQB script from its link; whatever AQB script is running gets unloaded first
 	env.AQB_RUN = function(key)
-		if (key == "scanner" or key == "inspector") and not env.AQB_IS_OWNER then
+		if (key == "scanner" or key == "inspector" or key == "intel") and not env.AQB_IS_OWNER then
 			return false
 		end
 		if key == "ghost" and ghostBlocked() then
@@ -185,7 +185,7 @@ do
 		pcall(function() if env.AQB_EXTRA_UNLOAD then env.AQB_EXTRA_UNLOAD() end end)
 		env.AQB_LAUNCHER = true
 		env.AQB_ACTIVE = key
-		if key ~= "scanner" and key ~= "inspector" then
+		if key ~= "scanner" and key ~= "inspector" and key ~= "intel" then
 			startDoctor(key)
 		end
 		local loader
@@ -251,8 +251,8 @@ local function __AQB_launcher(noAuto)
 	local WHITE = Color3.new(1, 1, 1)
 	local ACCENT = Color3.fromRGB(120, 176, 255)
 	local FONT = "rbxasset://fonts/families/GothamSSm.json"
-	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, intel = true, atlas = true, studio = true, hopper = true}
-	if env.AQB_IS_OWNER then KEYS.scanner = true KEYS.inspector = true end
+	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, atlas = true, studio = true, hopper = true}
+	if env.AQB_IS_OWNER then KEYS.scanner = true KEYS.inspector = true KEYS.intel = true end
 
 	pcall(function()
 		if env.AQB_LAUNCHER_GUI then
@@ -778,7 +778,7 @@ local function __AQB_launcher(noAuto)
 
 	-- scripts panel
 	do
-		local p = newPanel("scripts", "SCRIPTS", 32 + 168 * 5 - 8, 74 + math.ceil((env.AQB_IS_OWNER and 13 or 11) / 5) * 124)
+		local p = newPanel("scripts", "SCRIPTS", 32 + 168 * 5 - 8, 74 + math.ceil((env.AQB_IS_OWNER and 13 or 10) / 5) * 124)
 		local defs = {
 			{"ghost", "Ghost Hub", "Dead Signal only", Color3.fromRGB(130, 130, 255)},
 			{"streamer", "Ghost Streamer", "hide names, faces and chat", Color3.fromRGB(170, 180, 215)},
@@ -787,13 +787,13 @@ local function __AQB_launcher(noAuto)
 			{"fly", "AQB Fly", "small flight panel", Color3.fromRGB(90, 200, 255)},
 			{"tools", "AQB Tools", "radar, loot, spectate, waypoints", Color3.fromRGB(255, 190, 70)},
 			{"antilag", "AQB Anti-Lag", "less graphics, more FPS", Color3.fromRGB(110, 240, 160)},
-			{"intel", "AQB Intel", "loot rarity, players, session", Color3.fromRGB(255, 205, 90)},
 			{"atlas", "AQB Atlas", "3D map, search, route", Color3.fromRGB(100, 210, 160)},
 			{"studio", "AQB Studio", "cinematic camera", Color3.fromRGB(205, 130, 255)},
 			{"hopper", "AQB Hopper", "find & join servers", Color3.fromRGB(120, 195, 255)},
 		}
 		if env.AQB_IS_OWNER then
 			defs[#defs + 1] = {"scanner", "AQB Scanner", "owner only · scans + logs", Color3.fromRGB(255, 80, 100)}
+			defs[#defs + 1] = {"intel", "AQB Intel", "owner only · loot, players, session", Color3.fromRGB(255, 205, 90)}
 			defs[#defs + 1] = {"inspector", "AQB Inspector", "owner only · click to inspect", Color3.fromRGB(255, 150, 80)}
 		end
 		for i, d in ipairs(defs) do
