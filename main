@@ -1,4 +1,4 @@
--- AQB HUB v3.4 MAIN  (menu only; every script is loaded from its own link when you press it)
+-- AQB HUB v3.5 MAIN  (menu only; every script is loaded from its own link when you press it)
 -- ============================================================
 --  AQB HUB launcher  (top bar + space scene with planets)
 -- ============================================================
@@ -7,7 +7,7 @@ local __AQB_Run = game:GetService("RunService")
 local __AQB_Tween = game:GetService("TweenService")
 local __AQB_Http = game:GetService("HttpService")
 local __AQB_Input = game:GetService("UserInputService")
-local __AQB_VERSION = "v3.4"
+local __AQB_VERSION = "v3.5"
 -- PUT THE RAW LINK OF EACH SCRIPT HERE (the file with the same name goes behind each link)
 local __AQB_URLS = {
 	ghost    = "https://raw.githubusercontent.com/AQBDev/atlas/main/ghost",
@@ -21,6 +21,8 @@ local __AQB_URLS = {
 	intel    = "https://raw.githubusercontent.com/AQBDev/atlas/main/intel",
 	studio   = "https://raw.githubusercontent.com/AQBDev/atlas/main/Studio",
 	hopper   = "https://raw.githubusercontent.com/AQBDev/atlas/main/hobber",
+	codex    = "https://raw.githubusercontent.com/AQBDev/atlas/main/codex",
+	survive  = "https://raw.githubusercontent.com/AQBDev/atlas/main/survive",
 	inspector = "https://raw.githubusercontent.com/AQBDev/atlas/main/inspector",   -- owner only
 	scanner  = "https://raw.githubusercontent.com/AQBDev/atlas/main/scanner",   -- owner only
 }
@@ -79,6 +81,7 @@ do
 		fly = {"AQB FLY", Color3.fromRGB(90, 200, 255)}, tools = {"AQB TOOLS", Color3.fromRGB(255, 190, 70)},
 		antilag = {"AQB ANTI-LAG", Color3.fromRGB(110, 240, 160)}, atlas = {"AQB ATLAS", Color3.fromRGB(100, 210, 160)}, intel = {"AQB INTEL", Color3.fromRGB(255, 205, 90)},
 		studio = {"AQB STUDIO", Color3.fromRGB(205, 130, 255)}, hopper = {"AQB HOPPER", Color3.fromRGB(120, 195, 255)},
+		codex = {"AQB CODEX", Color3.fromRGB(255, 225, 130)}, survive = {"AQB SURVIVE", Color3.fromRGB(255, 120, 120)},
 		scanner = {"AQB SCANNER", Color3.fromRGB(255, 80, 100)}, inspector = {"AQB INSPECTOR", Color3.fromRGB(255, 150, 80)},
 	}
 	local function showLoader(key)
@@ -251,7 +254,7 @@ local function __AQB_launcher(noAuto)
 	local WHITE = Color3.new(1, 1, 1)
 	local ACCENT = Color3.fromRGB(120, 176, 255)
 	local FONT = "rbxasset://fonts/families/GothamSSm.json"
-	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, atlas = true, studio = true, hopper = true}
+	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, atlas = true, studio = true, hopper = true, codex = true, survive = true}
 	if env.AQB_IS_OWNER then KEYS.scanner = true KEYS.inspector = true KEYS.intel = true end
 
 	pcall(function()
@@ -261,7 +264,7 @@ local function __AQB_launcher(noAuto)
 	end)
 
 	-- saved settings
-	local cfg = {last = "", auto = false, motion = true, dust = true}
+	local cfg = {last = "", auto = false, motion = true, dust = true, fav = {}}
 	pcall(function()
 		local raw
 		if readfile and isfile and isfile(FILE) then
@@ -273,6 +276,11 @@ local function __AQB_launcher(noAuto)
 			local data = __AQB_Http:JSONDecode(raw)
 			if type(data) == "table" then
 				if type(data.last) == "string" then cfg.last = data.last end
+				if type(data.fav) == "table" then
+					for k, v in pairs(data.fav) do
+						if type(k) == "string" and v == true then cfg.fav[k] = true end
+					end
+				end
 				for _, k in ipairs({"auto", "motion", "dust"}) do
 					if type(data[k]) == "boolean" then cfg[k] = data[k] end
 				end
@@ -613,7 +621,7 @@ local function __AQB_launcher(noAuto)
 		}, root)
 		corner(p, UDim.new(0, 22))
 		local st = stroke(p, WHITE, 0.82, 1)
-		make("UIScale", {Scale = uiScale * math.min(1, vsz.X * 0.96 / (w * uiScale))}, p)
+		make("UIScale", {Scale = uiScale * math.min(1, vsz.X * 0.96 / (w * uiScale), (vsz.Y - BAR * uiScale - 24) / (h * uiScale))}, p)
 		label(p, title, 15, Enum.FontWeight.Heavy, WHITE, 22, 16, 250, 22)
 		local line = make("Frame", {Position = UDim2.fromOffset(22, 44), Size = UDim2.fromOffset(40, 2), BackgroundColor3 = ACCENT, BorderSizePixel = 0, ZIndex = 31}, p)
 		corner(line, UDim.new(0, 2))
@@ -662,6 +670,8 @@ local function __AQB_launcher(noAuto)
 			intel = {Color3.fromRGB(255, 205, 90), Color3.fromRGB(200, 90, 40)},
 			studio = {Color3.fromRGB(200, 120, 255), Color3.fromRGB(90, 50, 170)},
 			hopper = {Color3.fromRGB(110, 190, 255), Color3.fromRGB(60, 80, 220)},
+			codex = {Color3.fromRGB(255, 225, 130), Color3.fromRGB(190, 110, 40)},
+			survive = {Color3.fromRGB(255, 110, 110), Color3.fromRGB(150, 30, 70)},
 			inspector = {Color3.fromRGB(255, 140, 70), Color3.fromRGB(150, 40, 40)},
 			scanner = {Color3.fromRGB(255, 70, 90), Color3.fromRGB(110, 20, 60)},
 		}
@@ -767,6 +777,17 @@ local function __AQB_launcher(noAuto)
 			box(0.46, 0.72, 0.04, 0.12, WHITE)
 			box(0.2, 0.46, 0.12, 0.04, WHITE)
 			box(0.72, 0.46, 0.12, 0.04, WHITE)
+		elseif kind == "codex" then
+			box(0.5, 0.52, 0.64, 0.5, WHITE, 0.12, 0, 0.08)
+			box(0.5, 0.52, 0.04, 0.5, ink, nil, 0, 0.2)
+			box(0.34, 0.45, 0.2, 0.04, ink, nil, 0, 0.3)
+			box(0.34, 0.55, 0.2, 0.04, ink, nil, 0, 0.3)
+			box(0.66, 0.45, 0.2, 0.04, ink, nil, 0, 0.3)
+			box(0.66, 0.55, 0.2, 0.04, ink, nil, 0, 0.3)
+		elseif kind == "survive" then
+			box(0.5, 0.5, 0.58, 0.2, WHITE, 0.3)
+			box(0.5, 0.5, 0.2, 0.58, WHITE, 0.3)
+			box(0.5, 0.5, 0.1, 0.1, ink, 0.5)
 		elseif kind == "scanner" then
 			local ring = box(0.44, 0.44, 0.46, 0.46, WHITE, 0.5, 0, 1)
 			stroke(ring, WHITE, 0, math.max(2, S * 0.08))
@@ -776,46 +797,199 @@ local function __AQB_launcher(noAuto)
 		return tile
 	end
 
-	-- scripts panel
+	-- scripts hub: categories, search, favorites, footer
 	do
-		local p = newPanel("scripts", "SCRIPTS", 32 + 168 * 5 - 8, 74 + math.ceil((env.AQB_IS_OWNER and 13 or 10) / 5) * 124)
+		local PW, PH = 880, 530
+		local p = newPanel("scripts", "SCRIPT HUB", PW, PH)
+		local GREY = Color3.fromRGB(165, 175, 198)
 		local defs = {
-			{"ghost", "Ghost Hub", "Dead Signal only", Color3.fromRGB(130, 130, 255)},
-			{"streamer", "Ghost Streamer", "hide names, faces and chat", Color3.fromRGB(170, 180, 215)},
-			{"combat", "AQB Combat", "aimbot, ESP, speed · all maps", Color3.fromRGB(255, 110, 90)},
-			{"hitbox", "AQB Hitbox", "big hitboxes + ESP · all maps", Color3.fromRGB(70, 230, 160)},
-			{"fly", "AQB Fly", "small flight panel", Color3.fromRGB(90, 200, 255)},
-			{"tools", "AQB Tools", "radar, loot, spectate, waypoints", Color3.fromRGB(255, 190, 70)},
-			{"antilag", "AQB Anti-Lag", "less graphics, more FPS", Color3.fromRGB(110, 240, 160)},
-			{"atlas", "AQB Atlas", "3D map, search, route", Color3.fromRGB(100, 210, 160)},
-			{"studio", "AQB Studio", "cinematic camera", Color3.fromRGB(205, 130, 255)},
-			{"hopper", "AQB Hopper", "find & join servers", Color3.fromRGB(120, 195, 255)},
+			{"ghost", "Ghost Hub", "Dead Signal suite: ESP, gun, farm, teleports", Color3.fromRGB(130, 130, 255), "GAME", lock = true},
+			{"streamer", "Ghost Streamer", "Hide names, faces and chat for recording", Color3.fromRGB(170, 180, 215), "GAME"},
+			{"combat", "AQB Combat", "Aimbot, ESP, speed, key binds. All maps", Color3.fromRGB(255, 110, 90), "COMBAT"},
+			{"hitbox", "AQB Hitbox", "Big hitboxes + ESP. All maps", Color3.fromRGB(70, 230, 160), "COMBAT"},
+			{"survive", "AQB Survive", "Needs, loot route, zombies, events", Color3.fromRGB(255, 120, 120), "WORLD", new = true},
+			{"codex", "AQB Codex", "Item database, weapon compare, perks", Color3.fromRGB(255, 225, 130), "WORLD", new = true},
+			{"tools", "AQB Tools", "Radar, loot, spectate, waypoints", Color3.fromRGB(255, 190, 70), "WORLD"},
+			{"atlas", "AQB Atlas", "3D map, search, route", Color3.fromRGB(100, 210, 160), "WORLD"},
+			{"fly", "AQB Fly", "Small flight panel", Color3.fromRGB(90, 200, 255), "UTILITY"},
+			{"studio", "AQB Studio", "Cinematic camera", Color3.fromRGB(205, 130, 255), "UTILITY"},
+			{"hopper", "AQB Hopper", "Find and join servers", Color3.fromRGB(120, 195, 255), "UTILITY"},
+			{"antilag", "AQB Anti-Lag", "Less graphics, more FPS", Color3.fromRGB(110, 240, 160), "UTILITY"},
 		}
 		if env.AQB_IS_OWNER then
-			defs[#defs + 1] = {"scanner", "AQB Scanner", "owner only · scans + logs", Color3.fromRGB(255, 80, 100)}
-			defs[#defs + 1] = {"intel", "AQB Intel", "owner only · loot, players, session", Color3.fromRGB(255, 205, 90)}
-			defs[#defs + 1] = {"inspector", "AQB Inspector", "owner only · click to inspect", Color3.fromRGB(255, 150, 80)}
+			defs[#defs + 1] = {"scanner", "AQB Scanner", "Scans, logs, AI brief", Color3.fromRGB(255, 80, 100), "OWNER"}
+			defs[#defs + 1] = {"intel", "AQB Intel", "Loot, players, session, log", Color3.fromRGB(255, 205, 90), "OWNER"}
+			defs[#defs + 1] = {"inspector", "AQB Inspector", "Click to inspect anything", Color3.fromRGB(255, 150, 80), "OWNER"}
 		end
-		for i, d in ipairs(defs) do
-			local card = make("TextButton", {
-				Position = UDim2.fromOffset(16 + ((i - 1) % 5) * 168, 62 + math.floor((i - 1) / 5) * 124), Size = UDim2.fromOffset(160, 112), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93,
-				Text = "", AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 32,
-			}, p)
-			corner(card, UDim.new(0, 18))
-			local cs = stroke(card, d[4], 0.7, 1.2)
-			logo(d[1], card, 46, 14, 14)
-			local title = label(card, d[2], 14, Enum.FontWeight.Heavy, WHITE, 68, 14, 84, 46)
-			title.TextWrapped = true
-			local sub = label(card, d[3], 11, Enum.FontWeight.Medium, Color3.fromRGB(165, 175, 198), 14, 70, 136, 34)
-			sub.TextWrapped = true
-			sub.TextYAlignment = Enum.TextYAlignment.Top
-			local last = label(card, "LAST", 9, Enum.FontWeight.Heavy, d[4], 0, 8, 50, 12, Enum.TextXAlignment.Right)
-			last.Position = UDim2.new(1, -58, 0, 6)
-			last.Visible = cfg.last == d[1]
-			on(card.MouseEnter, function() tw(card, 0.15, {BackgroundTransparency = 0.82}); tw(cs, 0.15, {Transparency = 0.15}) end)
-			on(card.MouseLeave, function() tw(card, 0.15, {BackgroundTransparency = 0.93}); tw(cs, 0.15, {Transparency = 0.7}) end)
-			on(card.Activated, function() launch(d[1]) end)
+		local cats = {"ALL", "FAVORITES", "GAME", "COMBAT", "WORLD", "UTILITY"}
+		if env.AQB_IS_OWNER then cats[#cats + 1] = "OWNER" end
+		local curCat, query = "ALL", ""
+		local onDS = game.PlaceId == (env.AQB_GHOST_PLACE or 132968288848774)
+
+		-- header: search box
+		local sbox = make("TextBox", {
+			AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 12), Size = UDim2.fromOffset(300, 30), BackgroundColor3 = WHITE, BackgroundTransparency = 0.92,
+			Text = "", PlaceholderText = "search scripts...", PlaceholderColor3 = GREY, TextColor3 = WHITE, ClearTextOnFocus = false, BorderSizePixel = 0,
+			TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 33,
+		}, p)
+		font(sbox, 12, Enum.FontWeight.Medium)
+		corner(sbox, UDim.new(0, 15))
+		make("UIPadding", {PaddingLeft = UDim.new(0, 14)}, sbox)
+		local sst = stroke(sbox, WHITE, 0.85, 1)
+		on(sbox.Focused, function() tw(sst, 0.15, {Transparency = 0.3}) end)
+		on(sbox.FocusLost, function() tw(sst, 0.15, {Transparency = 0.85}) end)
+
+		-- sidebar
+		local side = make("Frame", {Position = UDim2.fromOffset(16, 62), Size = UDim2.fromOffset(176, PH - 62 - 56), BackgroundColor3 = WHITE, BackgroundTransparency = 0.95, BorderSizePixel = 0, ZIndex = 31}, p)
+		corner(side, UDim.new(0, 16))
+		local catBtns = {}
+		local grid, rebuild
+		local function countOf(c)
+			local n = 0
+			for _, d in ipairs(defs) do
+				if c == "ALL" or (c == "FAVORITES" and cfg.fav[d[1]]) or d[5] == c then n = n + 1 end
+			end
+			return n
 		end
+		local function paintCats()
+			for c, b in pairs(catBtns) do
+				local sel = c == curCat
+				tw(b.btn, 0.15, {BackgroundTransparency = sel and 0.85 or 1})
+				b.bar.Visible = sel
+				b.txt.TextTransparency = sel and 0 or 0.3
+				b.cnt.Text = tostring(countOf(c))
+			end
+		end
+		for i, c in ipairs(cats) do
+			local b = make("TextButton", {Position = UDim2.fromOffset(8, 10 + (i - 1) * 38), Size = UDim2.fromOffset(160, 34), BackgroundColor3 = WHITE, BackgroundTransparency = 1, Text = "", AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 32}, side)
+			corner(b, UDim.new(0, 10))
+			local bar2 = make("Frame", {Position = UDim2.fromOffset(0, 8), Size = UDim2.fromOffset(3, 18), BackgroundColor3 = ACCENT, BorderSizePixel = 0, Visible = false, ZIndex = 34}, b)
+			corner(bar2, UDim.new(0, 2))
+			local txt = label(b, c, 11, Enum.FontWeight.Heavy, WHITE, 16, 0, 110, 34)
+			local cnt = label(b, "0", 10, Enum.FontWeight.Bold, GREY, 0, 0, 40, 34, Enum.TextXAlignment.Right)
+			cnt.Position = UDim2.new(1, -48, 0, 0)
+			catBtns[c] = {btn = b, bar = bar2, txt = txt, cnt = cnt}
+			on(b.Activated, function() curCat = c paintCats() rebuild() end)
+		end
+		-- continue card
+		local cont = make("TextButton", {AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), Size = UDim2.fromOffset(160, 54), BackgroundColor3 = ACCENT, BackgroundTransparency = 0.8, Text = "", AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 32, Visible = false}, side)
+		corner(cont, UDim.new(0, 12))
+		stroke(cont, ACCENT, 0.5, 1)
+		label(cont, "CONTINUE", 9, Enum.FontWeight.Heavy, ACCENT, 12, 8, 120, 12)
+		local contName = label(cont, "", 13, Enum.FontWeight.Heavy, WHITE, 12, 24, 138, 22)
+		for _, d in ipairs(defs) do
+			if d[1] == cfg.last then
+				cont.Visible = true
+				contName.Text = d[2]
+				on(cont.Activated, function() launch(d[1]) end)
+			end
+		end
+
+		-- grid
+		grid = make("ScrollingFrame", {Position = UDim2.fromOffset(204, 62), Size = UDim2.fromOffset(PW - 204 - 16, PH - 62 - 56), BackgroundTransparency = 1, BorderSizePixel = 0,
+			ScrollBarThickness = 3, ScrollBarImageColor3 = WHITE, ScrollBarImageTransparency = 0.6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 31}, p)
+		make("UIGridLayout", {CellSize = UDim2.fromOffset(204, 88), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder}, grid)
+		make("UIPadding", {PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6)}, grid)
+		local emptyL = label(grid, "nothing here", 13, Enum.FontWeight.Bold, GREY, 0, 0, 300, 30)
+		emptyL.Visible = false
+		local function visible()
+			local out = {}
+			local q = string.lower(query)
+			for _, d in ipairs(defs) do
+				local okc = curCat == "ALL" or (curCat == "FAVORITES" and cfg.fav[d[1]]) or d[5] == curCat
+				local okq = q == "" or string.find(string.lower(d[2] .. " " .. d[3] .. " " .. d[5]), q, 1, true)
+				if okc and okq then out[#out + 1] = d end
+			end
+			table.sort(out, function(a, b)
+				local fa, fb = cfg.fav[a[1]] and 1 or 0, cfg.fav[b[1]] and 1 or 0
+				if fa ~= fb then return fa > fb end
+				return false
+			end)
+			return out
+		end
+		rebuild = function()
+			for _, c in ipairs(grid:GetChildren()) do
+				if c:IsA("TextButton") then c:Destroy() end
+			end
+			local list = visible()
+			emptyL.Visible = #list == 0
+			emptyL.Text = curCat == "FAVORITES" and "no favorites yet. Press the star on any card." or "no script matches"
+			for i, d in ipairs(list) do
+				local locked = d.lock and not onDS
+				local card = make("TextButton", {BackgroundColor3 = WHITE, BackgroundTransparency = locked and 0.97 or 0.93, Text = "", AutoButtonColor = false, BorderSizePixel = 0, LayoutOrder = i, ZIndex = 32}, grid)
+				corner(card, UDim.new(0, 16))
+				local cs = stroke(card, d[4], locked and 0.9 or 0.7, 1.2)
+				local lg = logo(d[1], card, 46, 12, 12)
+				local title = label(card, d[2], 13, Enum.FontWeight.Heavy, WHITE, 68, 10, 100, 20)
+				title.TextTruncate = Enum.TextTruncate.AtEnd
+				local sub = label(card, d[3], 10, Enum.FontWeight.Medium, GREY, 68, 30, 128, 28)
+				sub.TextWrapped = true
+				sub.TextYAlignment = Enum.TextYAlignment.Top
+				local chipTxt = locked and "DEAD SIGNAL ONLY" or d[5]
+				label(card, chipTxt, 9, Enum.FontWeight.Heavy, locked and Color3.fromRGB(255, 130, 130) or d[4], 14, 66, 120, 14)
+				if d.new then
+					local nb = make("TextLabel", {Position = UDim2.new(1, -44, 1, -22), Size = UDim2.fromOffset(32, 14), BackgroundColor3 = d[4], BackgroundTransparency = 0.75, Text = "NEW", TextColor3 = d[4], BorderSizePixel = 0, ZIndex = 34}, card)
+					font(nb, 9, Enum.FontWeight.Heavy)
+					corner(nb, UDim.new(0, 7))
+				end
+				if cfg.last == d[1] then
+					local lb = label(card, "LAST", 9, Enum.FontWeight.Heavy, d[4], 0, 0, 40, 12, Enum.TextXAlignment.Right)
+					lb.Position = UDim2.new(1, -78, 0, 12)
+					lb.TextTransparency = 0.2
+				end
+				if locked then
+					lg.BackgroundTransparency = 0.6
+					title.TextTransparency = 0.45
+					sub.TextTransparency = 0.5
+				end
+				local star = make("TextButton", {Position = UDim2.new(1, -32, 0, 6), Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, Text = cfg.fav[d[1]] and "★" or "☆", TextColor3 = cfg.fav[d[1]] and Color3.fromRGB(255, 210, 80) or GREY, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 35}, card)
+				font(star, 17, Enum.FontWeight.Bold)
+				star.Activated:Connect(function()
+					cfg.fav[d[1]] = (not cfg.fav[d[1]]) or nil
+					saveCfg()
+					paintCats()
+					rebuild()
+				end)
+				card.MouseEnter:Connect(function() tw(card, 0.15, {BackgroundTransparency = 0.84}) tw(cs, 0.15, {Transparency = 0.1}) end)
+				card.MouseLeave:Connect(function() tw(card, 0.15, {BackgroundTransparency = locked and 0.97 or 0.93}) tw(cs, 0.15, {Transparency = locked and 0.9 or 0.7}) end)
+				card.Activated:Connect(function() launch(d[1]) end)
+			end
+		end
+		on(sbox:GetPropertyChangedSignal("Text"), function() query = sbox.Text rebuild() end)
+		on(sbox.FocusLost, function(enter)
+			if enter then
+				local l = visible()
+				if l[1] then launch(l[1][1]) end
+			end
+		end)
+
+		-- footer
+		local fline = make("Frame", {AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -44), Size = UDim2.new(1, -32, 0, 1), BackgroundColor3 = WHITE, BackgroundTransparency = 0.88, BorderSizePixel = 0, ZIndex = 31}, p)
+		local f1 = label(p, "", 11, Enum.FontWeight.Bold, GREY, 22, PH - 38, 420, 28)
+		local f2 = label(p, "", 11, Enum.FontWeight.Heavy, WHITE, 0, PH - 38, 400, 28, Enum.TextXAlignment.Right)
+		f2.Position = UDim2.new(1, -422, 0, PH - 38)
+		local frames, fps = 0, 60
+		on(__AQB_Run.RenderStepped, function() frames = frames + 1 end)
+		panels.scripts.refresh = function()
+			paintCats()
+			rebuild()
+		end
+		task.spawn(function()
+			while p.Parent and not closed do
+				if p.Visible then
+					fps = frames
+					frames = 0
+					local ping = "-"
+					pcall(function() ping = math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()) .. " ms" end)
+					f1.Text = string.format("%s    ·    %d/%d players    ·    %d FPS    ·    %s", Player.DisplayName, #__AQB_Players:GetPlayers(), __AQB_Players.MaxPlayers, fps, ping)
+					f2.Text = (onDS and "● DEAD SIGNAL  " or "○ OTHER GAME  ") .. "·  " .. __AQB_VERSION
+					f2.TextColor3 = onDS and Color3.fromRGB(110, 240, 160) or GREY
+				end
+				task.wait(1)
+			end
+		end)
+		paintCats()
+		rebuild()
 	end
 
 	-- settings panel
@@ -938,6 +1112,9 @@ local function __AQB_launcher(noAuto)
 	task.delay(0.5, function()
 		tw(bar, 0.9, {Position = UDim2.new(0, 0, 0, 0)})
 	end)
+	if not (cfg.auto and not noAuto and KEYS[cfg.last]) then
+		task.delay(1.1, function() if not closed then showPanel("scripts") end end)
+	end
 	if cfg.auto and not noAuto and KEYS[cfg.last] then
 		local starting = make("TextLabel", {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -40), Size = UDim2.fromOffset(240, 22),
 			BackgroundTransparency = 1, Text = "STARTING...", TextColor3 = WHITE, TextTransparency = 0.2, ZIndex = 40}, root)
