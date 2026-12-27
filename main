@@ -21,7 +21,6 @@ local __AQB_URLS = {
 	studio   = "https://raw.githubusercontent.com/AQBDev/atlas/main/Studio",
 	hopper   = "https://raw.githubusercontent.com/AQBDev/atlas/main/hobber",
 	inspector = "https://raw.githubusercontent.com/AQBDev/atlas/main/inspector",   -- owner only
-	notes    = "https://raw.githubusercontent.com/AQBDev/atlas/main/notes",
 	scanner  = "https://raw.githubusercontent.com/AQBDev/atlas/main/scanner",   -- owner only
 }
 local __AQB_OWNERS = {no_mylo = true, aqb_dev = true}
@@ -70,16 +69,116 @@ do
 			end
 			table.insert(rep, 2, "errors " .. errs .. "   warnings " .. warns)
 			env.AQB_DOC_REPORT = rep
-			pcall(function()
-				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "AQB DOCTOR", Text = tostring(key) .. ": " .. errs .. " errors, " .. warns .. " warnings (Scanner > DOCTOR REPORT)", Duration = 6})
-			end)
 		end)
+	end
+	-- ===== loading screen (same look as the menu) =====
+	local LOAD_NAMES = {
+		ghost = {"GHOST HUB", Color3.fromRGB(130, 130, 255)}, streamer = {"GHOST STREAMER", Color3.fromRGB(170, 180, 215)},
+		combat = {"AQB COMBAT", Color3.fromRGB(255, 110, 90)}, hitbox = {"AQB HITBOX", Color3.fromRGB(70, 230, 160)},
+		fly = {"AQB FLY", Color3.fromRGB(90, 200, 255)}, tools = {"AQB TOOLS", Color3.fromRGB(255, 190, 70)},
+		antilag = {"AQB ANTI-LAG", Color3.fromRGB(110, 240, 160)}, atlas = {"AQB ATLAS", Color3.fromRGB(100, 210, 160)},
+		studio = {"AQB STUDIO", Color3.fromRGB(205, 130, 255)}, hopper = {"AQB HOPPER", Color3.fromRGB(120, 195, 255)},
+		scanner = {"AQB SCANNER", Color3.fromRGB(255, 80, 100)}, inspector = {"AQB INSPECTOR", Color3.fromRGB(255, 150, 80)},
+	}
+	local function showLoader(key)
+		local nm = LOAD_NAMES[key] or {string.upper(tostring(key)), Color3.new(1, 1, 1)}
+		local L = {}
+		local gui = Instance.new("ScreenGui")
+		gui.Name = "AQB_HUB_LOADING"
+		gui.ResetOnSpawn = false
+		gui.IgnoreGuiInset = true
+		gui.DisplayOrder = 2000
+		gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		local okp = pcall(function() gui.Parent = (gethui and gethui()) or game:GetService("CoreGui") end)
+		if not okp or not gui.Parent then
+			gui.Parent = lp:WaitForChild("PlayerGui")
+		end
+		local function mk(class, props, par)
+			local o = Instance.new(class)
+			for k, v in pairs(props) do o[k] = v end
+			o.Parent = par
+			return o
+		end
+		local function fnt(o, size)
+			o.TextSize = size
+			pcall(function() o.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy) end)
+		end
+		local bg = mk("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(3, 4, 10), BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 1}, gui)
+		mk("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(8, 10, 28), Color3.fromRGB(2, 2, 6))}, bg)
+		local bar = mk("Frame", {Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 5}, bg)
+		local line = mk("Frame", {AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 6}, bar)
+		mk("UIGradient", {Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 60, 230)), ColorSequenceKeypoint.new(0.35, Color3.fromRGB(60, 150, 255)),
+			ColorSequenceKeypoint.new(0.7, Color3.fromRGB(80, 230, 190)), ColorSequenceKeypoint.new(1, Color3.fromRGB(240, 90, 160))})}, line)
+		local logo = mk("TextLabel", {BackgroundTransparency = 1, Position = UDim2.fromOffset(22, 0), Size = UDim2.fromOffset(140, 54), Text = "AQB  HUB", TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6}, bar)
+		fnt(logo, 21)
+		local title = mk("TextLabel", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(520, 60), BackgroundTransparency = 1, Text = nm[1], TextColor3 = Color3.new(1, 1, 1), TextTransparency = 1, ZIndex = 6}, bg)
+		fnt(title, 40)
+		mk("UIGradient", {Color = ColorSequence.new(Color3.new(1, 1, 1), nm[2])}, title)
+		local stat = mk("TextLabel", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromOffset(420, 22), BackgroundTransparency = 1, Text = "LOADING...", TextColor3 = Color3.fromRGB(165, 175, 198), TextTransparency = 1, ZIndex = 6}, bg)
+		fnt(stat, 13)
+		local track = mk("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6), Size = UDim2.fromOffset(320, 6), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.88, BorderSizePixel = 0, ZIndex = 6}, bg)
+		mk("UICorner", {CornerRadius = UDim.new(0.5, 0)}, track)
+		local fill = mk("Frame", {Size = UDim2.fromScale(0.05, 1), BackgroundColor3 = nm[2], BorderSizePixel = 0, ZIndex = 7}, track)
+		mk("UICorner", {CornerRadius = UDim.new(0.5, 0)}, fill)
+		local TS = game:GetService("TweenService")
+		TS:Create(bg, TweenInfo.new(0.25), {BackgroundTransparency = 0}):Play()
+		TS:Create(title, TweenInfo.new(0.35), {TextTransparency = 0}):Play()
+		TS:Create(stat, TweenInfo.new(0.35), {TextTransparency = 0}):Play()
+		local conn
+		local t0 = os.clock()
+		conn = game:GetService("RunService").RenderStepped:Connect(function()
+			local t = os.clock() - t0
+			local p = fill.Size.X.Scale
+			local goal = L.goal or 0.1
+			fill.Size = UDim2.fromScale(p + (goal - p) * 0.08, 1)
+			stat.TextTransparency = 0.1 + math.sin(t * 5) * 0.08
+		end)
+		function L.step(text, goal)
+			stat.Text = text
+			L.goal = goal
+		end
+		function L.close()
+			if L.closed then return end
+			L.closed = true
+			L.goal = 1
+			task.delay(0.25, function()
+				pcall(function() conn:Disconnect() end)
+				pcall(function()
+					TS:Create(bg, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+					TS:Create(title, TweenInfo.new(0.3), {TextTransparency = 1}):Play()
+					TS:Create(stat, TweenInfo.new(0.3), {TextTransparency = 1}):Play()
+					TS:Create(fill, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+					TS:Create(track, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+					TS:Create(bar, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+					TS:Create(line, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+					TS:Create(logo, TweenInfo.new(0.3), {TextTransparency = 1}):Play()
+				end)
+				task.delay(0.4, function() pcall(function() gui:Destroy() end) end)
+			end)
+		end
+		L.step("CONNECTING...", 0.12)
+		return L
+	end
+	local GHOST_PLACE = 132968288848774
+	env.AQB_GHOST_PLACE = GHOST_PLACE
+	local function ghostBlocked()
+		if game.PlaceId ~= GHOST_PLACE then
+			pcall(function()
+				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "GHOST HUB", Text = "Ghost Hub only works in Dead Signal. It cannot be loaded in this game.", Duration = 6})
+			end)
+			return true
+		end
+		return false
 	end
 	-- loads one AQB script from its link; whatever AQB script is running gets unloaded first
 	env.AQB_RUN = function(key)
 		if (key == "scanner" or key == "inspector") and not env.AQB_IS_OWNER then
 			return false
 		end
+		if key == "ghost" and ghostBlocked() then
+			return false
+		end
+		env.AQB_SWITCHING = true
 		pcall(function() if _G.__GHOST_HUB_UNLOAD then _G.__GHOST_HUB_UNLOAD() end end)
 		pcall(function() if env.GhostShutdown then env.GhostShutdown() end end)
 		pcall(function() if env.AQB_EXTRA_UNLOAD then env.AQB_EXTRA_UNLOAD() end end)
@@ -88,18 +187,48 @@ do
 		if key ~= "scanner" and key ~= "inspector" then
 			startDoctor(key)
 		end
+		local loader
+		pcall(function() loader = showLoader(key) end)
+		local function step(t, g)
+			if loader then loader.step(t, g) end
+		end
 		local ok, err = pcall(function()
 			local url = __AQB_URLS[key]
 			if type(url) ~= "string" or url == "" or string.find(url, "PUT_LINK", 1, true) then
 				error("no link set for '" .. tostring(key) .. "' (edit __AQB_URLS at the top of AQB_Main)")
 			end
-			local src = game:HttpGet(url)
+			local RS = game:GetService("RunService")
+			RS.RenderStepped:Wait()
+			RS.RenderStepped:Wait()
+			step("DOWNLOADING...", 0.35)
+			local src, gerr, done = nil, nil, false
+			task.spawn(function()
+				local okg, res = pcall(function() return game:HttpGet(url) end)
+				if okg then src = res else gerr = res end
+				done = true
+			end)
+			while not done do
+				RS.RenderStepped:Wait()
+			end
+			if gerr then
+				error("download failed: " .. tostring(gerr))
+			end
+			step("PREPARING...", 0.6)
+			RS.RenderStepped:Wait()
+			RS.RenderStepped:Wait()
 			local fn, cerr = loadstring(src)
 			if not fn then
 				error("bad script: " .. tostring(cerr))
 			end
+			step("STARTING...", 0.85)
+			RS.RenderStepped:Wait()
 			fn()
 		end)
+		env.AQB_SWITCHING = nil
+		if loader then
+			loader.step(ok and "READY" or "FAILED", 1)
+			loader.close()
+		end
 		if not ok then
 			warn("[AQB HUB] " .. tostring(key) .. ": " .. tostring(err))
 			pcall(function()
@@ -121,7 +250,7 @@ local function __AQB_launcher(noAuto)
 	local WHITE = Color3.new(1, 1, 1)
 	local ACCENT = Color3.fromRGB(120, 176, 255)
 	local FONT = "rbxasset://fonts/families/GothamSSm.json"
-	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, notes = true, atlas = true, studio = true, hopper = true}
+	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, atlas = true, studio = true, hopper = true}
 	if env.AQB_IS_OWNER then KEYS.scanner = true KEYS.inspector = true end
 
 	pcall(function()
@@ -411,8 +540,19 @@ local function __AQB_launcher(noAuto)
 			if after then after() end
 		end)
 	end
+	local warnLbl
 	local function launch(key)
 		if closed then return end
+		if key == "ghost" and game.PlaceId ~= (env.AQB_GHOST_PLACE or 132968288848774) then
+			if warnLbl then pcall(function() warnLbl:Destroy() end) end
+			warnLbl = make("TextLabel", {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.fromOffset(520, 40), BackgroundColor3 = Color3.fromRGB(60, 10, 16), BackgroundTransparency = 0.1,
+				Text = "GHOST HUB only works in Dead Signal. It can't be loaded in this game.", TextColor3 = Color3.fromRGB(255, 170, 170), ZIndex = 60, BorderSizePixel = 0}, gui)
+			font(warnLbl, 13)
+			corner(warnLbl, UDim.new(0, 12))
+			local mine = warnLbl
+			task.delay(4, function() pcall(function() if warnLbl == mine then mine:Destroy() end end) end)
+			return
+		end
 		closed = true
 		cfg.last = key
 		saveCfg()
@@ -631,17 +771,16 @@ local function __AQB_launcher(noAuto)
 
 	-- scripts panel
 	do
-		local p = newPanel("scripts", "SCRIPTS", 32 + 168 * 5 - 8, 74 + math.ceil((env.AQB_IS_OWNER and 13 or 11) / 5) * 124)
+		local p = newPanel("scripts", "SCRIPTS", 32 + 168 * 5 - 8, 74 + math.ceil((env.AQB_IS_OWNER and 12 or 10) / 5) * 124)
 		local defs = {
-			{"ghost", "Ghost Hub", "for Dead Signal", Color3.fromRGB(130, 130, 255)},
+			{"ghost", "Ghost Hub", "Dead Signal only", Color3.fromRGB(130, 130, 255)},
 			{"streamer", "Ghost Streamer", "hide names, faces and chat", Color3.fromRGB(170, 180, 215)},
 			{"combat", "AQB Combat", "aimbot, ESP, speed · all maps", Color3.fromRGB(255, 110, 90)},
 			{"hitbox", "AQB Hitbox", "big hitboxes + ESP · all maps", Color3.fromRGB(70, 230, 160)},
 			{"fly", "AQB Fly", "small flight panel", Color3.fromRGB(90, 200, 255)},
 			{"tools", "AQB Tools", "radar, loot, spectate, waypoints", Color3.fromRGB(255, 190, 70)},
 			{"antilag", "AQB Anti-Lag", "less graphics, more FPS", Color3.fromRGB(110, 240, 160)},
-			{"notes", "AQB Notes", "small notebook", Color3.fromRGB(255, 225, 110)},
-			{"atlas", "AQB Atlas", "2D map, search, route", Color3.fromRGB(100, 210, 160)},
+			{"atlas", "AQB Atlas", "3D map, search, route", Color3.fromRGB(100, 210, 160)},
 			{"studio", "AQB Studio", "cinematic camera", Color3.fromRGB(205, 130, 255)},
 			{"hopper", "AQB Hopper", "find & join servers", Color3.fromRGB(120, 195, 255)},
 		}
@@ -801,11 +940,12 @@ end
 
 ;((getgenv and getgenv()) or _G).AQB_BACK = function()
 	local e = (getgenv and getgenv()) or _G
+	e.AQB_SWITCHING = true
 	pcall(function() if _G.__GHOST_HUB_UNLOAD then _G.__GHOST_HUB_UNLOAD() end end)
 	pcall(function() if e.GhostShutdown then e.GhostShutdown() end end)
 	pcall(function() if e.AQB_EXTRA_UNLOAD then e.AQB_EXTRA_UNLOAD() end end)
 	e.AQB_LAUNCHER = nil
-	task.defer(function() pcall(__AQB_launcher, true) end)
+	task.defer(function() e.AQB_SWITCHING = nil pcall(__AQB_launcher, true) end)
 end
 
 local __okL, __errL = pcall(__AQB_launcher)
