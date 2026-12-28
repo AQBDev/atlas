@@ -881,7 +881,7 @@ local function __AQB_launcher(noAuto)
 		local side = make("Frame", {Position = UDim2.fromOffset(16, 62), Size = UDim2.fromOffset(176, PH - 62 - 56), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.6, BorderSizePixel = 0, ZIndex = 31}, p)
 		corner(side, UDim.new(0, 16))
 		local catBtns = {}
-		local grid, rebuild
+		local grid, rebuild, showDetail
 		local function countOf(c)
 			local n = 0
 			for _, d in ipairs(defs) do
@@ -1019,7 +1019,7 @@ local function __AQB_launcher(noAuto)
 		corner(dBack, UDim.new(0, 12))
 		stroke(dBack, WHITE, 0.7, 1)
 		local curDef
-		local function showDetail(d)
+		showDetail = function(d)
 			curDef = d
 			for _, c in ipairs(dHold:GetChildren()) do c:Destroy() end
 			pcall(function() env.AQB_LOGO(d[1], dHold, 250, 0, 0) end)
@@ -1145,15 +1145,23 @@ local function __AQB_launcher(noAuto)
 
 	-- ---------- background picture (moves slowly) ----------
 	local bgImg
+	local wantImg = (getcustomasset and writefile and isfile) and true or false
+	if wantImg then
+		vp.Visible = false
+		for _, c in ipairs(clouds) do c[1].Visible = false end
+	end
 	task.spawn(function()
 		local id = __AQB_asset("aqb_bg.jpg", __AQB_ASSETS.bg)
 		local lid = __AQB_asset("aqb_logo.png", __AQB_ASSETS.logo)
 		if lid and not closed then barLogo.Image = lid end
 		if id and not closed then
-			bgImg = make("ImageLabel", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.16, 1.16), BackgroundTransparency = 1, Image = id, ScaleType = Enum.ScaleType.Crop, ZIndex = 3}, stage)
+			bgImg = make("ImageLabel", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.3, 1.3), BackgroundTransparency = 1, Image = id, ScaleType = Enum.ScaleType.Crop, ZIndex = 3}, stage)
 			make("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 3}, stage)
-			vp.Visible = false
-			for _, c in ipairs(clouds) do c[1].Visible = false end
+			bgImg.ImageTransparency = 1
+			tw(bgImg, 1.2, {ImageTransparency = 0}, Enum.EasingStyle.Sine)
+		elseif not closed then
+			vp.Visible = true
+			for _, c in ipairs(clouds) do c[1].Visible = true end
 		end
 	end)
 	-- ---------- animation ----------
@@ -1182,7 +1190,7 @@ local function __AQB_launcher(noAuto)
 		end
 		if bgImg then
 			bgImg.Position = UDim2.fromScale(0.5 + math.sin(mt * 0.05) * 0.025, 0.5 + math.cos(mt * 0.04) * 0.02)
-			bgImg.Size = UDim2.fromScale(1.16 + math.sin(mt * 0.03) * 0.04, 1.16 + math.sin(mt * 0.03) * 0.04)
+			bgImg.Size = UDim2.fromScale(1.3 + math.sin(mt * 0.03) * 0.05, 1.3 + math.sin(mt * 0.03) * 0.05)
 		end
 		sat:PivotTo(CFrame.new(24, 15, 60 + math.sin(mt * 0.3) * 4) * CFrame.Angles(math.sin(mt * 0.4) * 0.2, mt * 0.25, 0.3))
 		for _, c in ipairs(clouds) do
