@@ -990,7 +990,13 @@ local function __AQB_launcher(noAuto)
 				end)
 				card.MouseEnter:Connect(function() tw(card, 0.15, {BackgroundTransparency = 0.3}) tw(cs, 0.15, {Transparency = 0.1}) end)
 				card.MouseLeave:Connect(function() tw(card, 0.15, {BackgroundTransparency = locked and 0.7 or 0.55}) tw(cs, 0.15, {Transparency = locked and 0.9 or 0.7}) end)
-				card.Activated:Connect(function() showDetail(d) end)
+				card.Activated:Connect(function()
+					local ok, e = pcall(showDetail, d)
+					if not ok then
+						warn("[AQB HUB] detail view failed: " .. tostring(e))
+						launch(d[1])
+					end
+				end)
 			end
 		end
 		on(sbox:GetPropertyChangedSignal("Text"), function() query = sbox.Text rebuild() end)
@@ -1169,33 +1175,35 @@ local function __AQB_launcher(noAuto)
 	conn = __AQB_Run.RenderStepped:Connect(function(dt)
 		local t = os.clock() - t0
 		local mt = cfg.motion and t or 0
-		cam.CFrame = CFrame.lookAt(Vector3.new(math.sin(mt * 0.11) * 3, math.cos(mt * 0.14) * 1.4, 0), Vector3.new(math.sin(mt * 0.11) * 3 * 0.5, math.cos(mt * 0.14) * 1.4 * 0.5, 100))
-		for _, o in ipairs(planets) do
-			if o.spin ~= 0 then
-				o.model:PivotTo(CFrame.new(o.pos) * CFrame.Angles(0, 0, o.tilt) * CFrame.Angles(0, o.ang + mt * o.spin, 0))
-			else
-				o.model:PivotTo(CFrame.new(o.pos))
-			end
-		end
-		for _, m in ipairs(moons) do
-			local c = m[2]
-			local a = m[5] + mt * m[4]
-			local off = CFrame.Angles(m[6], 0, 0) * Vector3.new(math.cos(a) * m[3], 0, math.sin(a) * m[3])
-			m[1].CFrame = CFrame.new(c.pos + off)
-		end
-		for _, b in ipairs(belt) do
-			local a = b[2] + mt * b[5]
-			local gp = giant.pos
-			b[1].CFrame = CFrame.new(gp + CFrame.Angles(0, 0, giant.tilt) * Vector3.new(math.cos(a) * b[3], b[4], math.sin(a) * b[3] * 0.9)) * CFrame.Angles(a, b[6] + mt * 0.3, 0)
-		end
 		if bgImg then
 			bgImg.Position = UDim2.fromScale(0.5 + math.sin(mt * 0.05) * 0.025, 0.5 + math.cos(mt * 0.04) * 0.02)
 			bgImg.Size = UDim2.fromScale(1.3 + math.sin(mt * 0.03) * 0.05, 1.3 + math.sin(mt * 0.03) * 0.05)
 		end
-		sat:PivotTo(CFrame.new(24, 15, 60 + math.sin(mt * 0.3) * 4) * CFrame.Angles(math.sin(mt * 0.4) * 0.2, mt * 0.25, 0.3))
-		for _, c in ipairs(clouds) do
-			local f = c[1]
-			f.Position = UDim2.fromScale(c[2] + math.sin(mt * c[5] + c[4]) * 0.02, c[3] + math.cos(mt * c[5] * 0.8 + c[4]) * 0.02)
+		if not bgImg then
+			cam.CFrame = CFrame.lookAt(Vector3.new(math.sin(mt * 0.11) * 3, math.cos(mt * 0.14) * 1.4, 0), Vector3.new(math.sin(mt * 0.11) * 3 * 0.5, math.cos(mt * 0.14) * 1.4 * 0.5, 100))
+			for _, o in ipairs(planets) do
+				if o.spin ~= 0 then
+					o.model:PivotTo(CFrame.new(o.pos) * CFrame.Angles(0, 0, o.tilt) * CFrame.Angles(0, o.ang + mt * o.spin, 0))
+				else
+					o.model:PivotTo(CFrame.new(o.pos))
+				end
+			end
+			for _, m in ipairs(moons) do
+				local c = m[2]
+				local a = m[5] + mt * m[4]
+				local off = CFrame.Angles(m[6], 0, 0) * Vector3.new(math.cos(a) * m[3], 0, math.sin(a) * m[3])
+				m[1].CFrame = CFrame.new(c.pos + off)
+			end
+			for _, b in ipairs(belt) do
+				local a = b[2] + mt * b[5]
+				local gp = giant.pos
+				b[1].CFrame = CFrame.new(gp + CFrame.Angles(0, 0, giant.tilt) * Vector3.new(math.cos(a) * b[3], b[4], math.sin(a) * b[3] * 0.9)) * CFrame.Angles(a, b[6] + mt * 0.3, 0)
+			end
+			sat:PivotTo(CFrame.new(24, 15, 60 + math.sin(mt * 0.3) * 4) * CFrame.Angles(math.sin(mt * 0.4) * 0.2, mt * 0.25, 0.3))
+			for _, c in ipairs(clouds) do
+				local f = c[1]
+				f.Position = UDim2.fromScale(c[2] + math.sin(mt * c[5] + c[4]) * 0.02, c[3] + math.cos(mt * c[5] * 0.8 + c[4]) * 0.02)
+			end
 		end
 		if cfg.dust then
 			for _, d in ipairs(dust) do
