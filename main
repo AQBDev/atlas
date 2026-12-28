@@ -168,7 +168,7 @@ do
 	local function ghostBlocked()
 		if game.PlaceId ~= GHOST_PLACE then
 			pcall(function()
-				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "GHOST HUB", Text = "Ghost Hub only works in Dead Signal. It cannot be loaded in this game.", Duration = 6})
+				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "AQB HUB", Text = "This script only works in Dead Signal. It cannot be loaded in this game.", Duration = 6})
 			end)
 			return true
 		end
@@ -176,10 +176,10 @@ do
 	end
 	-- loads one AQB script from its link; whatever AQB script is running gets unloaded first
 	env.AQB_RUN = function(key)
-		if (key == "scanner" or key == "inspector" or key == "intel") and not env.AQB_IS_OWNER then
+		if (key == "scanner" or key == "inspector" or key == "intel" or key == "codex") and not env.AQB_IS_OWNER then
 			return false
 		end
-		if key == "ghost" and ghostBlocked() then
+		if (key == "ghost" or key == "survive") and ghostBlocked() then
 			return false
 		end
 		env.AQB_SWITCHING = true
@@ -254,8 +254,8 @@ local function __AQB_launcher(noAuto)
 	local WHITE = Color3.new(1, 1, 1)
 	local ACCENT = Color3.fromRGB(120, 176, 255)
 	local FONT = "rbxasset://fonts/families/GothamSSm.json"
-	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, atlas = true, studio = true, hopper = true, codex = true, survive = true}
-	if env.AQB_IS_OWNER then KEYS.scanner = true KEYS.inspector = true KEYS.intel = true end
+	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, atlas = true, studio = true, hopper = true, survive = true}
+	if env.AQB_IS_OWNER then KEYS.codex = true KEYS.scanner = true KEYS.inspector = true KEYS.intel = true end
 
 	pcall(function()
 		if env.AQB_LAUNCHER_GUI then
@@ -552,10 +552,10 @@ local function __AQB_launcher(noAuto)
 	local warnLbl
 	local function launch(key)
 		if closed then return end
-		if key == "ghost" and game.PlaceId ~= (env.AQB_GHOST_PLACE or 132968288848774) then
+		if (key == "ghost" or key == "survive") and game.PlaceId ~= (env.AQB_GHOST_PLACE or 132968288848774) then
 			if warnLbl then pcall(function() warnLbl:Destroy() end) end
 			warnLbl = make("TextLabel", {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.fromOffset(520, 40), BackgroundColor3 = Color3.fromRGB(60, 10, 16), BackgroundTransparency = 0.1,
-				Text = "GHOST HUB only works in Dead Signal. It can't be loaded in this game.", TextColor3 = Color3.fromRGB(255, 170, 170), ZIndex = 60, BorderSizePixel = 0}, gui)
+				Text = "This script only works in Dead Signal. It can't be loaded in this game.", TextColor3 = Color3.fromRGB(255, 170, 170), ZIndex = 60, BorderSizePixel = 0}, gui)
 			font(warnLbl, 13)
 			corner(warnLbl, UDim.new(0, 12))
 			local mine = warnLbl
@@ -807,8 +807,7 @@ local function __AQB_launcher(noAuto)
 			{"streamer", "Ghost Streamer", "Hide names, faces and chat for recording", Color3.fromRGB(170, 180, 215), "GAME"},
 			{"combat", "AQB Combat", "Aimbot, ESP, speed, key binds. All maps", Color3.fromRGB(255, 110, 90), "COMBAT"},
 			{"hitbox", "AQB Hitbox", "Big hitboxes + ESP. All maps", Color3.fromRGB(70, 230, 160), "COMBAT"},
-			{"survive", "AQB Survive", "Needs, loot route, zombies, events", Color3.fromRGB(255, 120, 120), "WORLD", new = true},
-			{"codex", "AQB Codex", "Item database, weapon compare, perks", Color3.fromRGB(255, 225, 130), "WORLD", new = true},
+			{"survive", "AQB Survive", "Needs, zombies, events. Dead Signal", Color3.fromRGB(255, 120, 120), "GAME", new = true, lock = true},
 			{"tools", "AQB Tools", "Radar, loot, spectate, waypoints", Color3.fromRGB(255, 190, 70), "WORLD"},
 			{"atlas", "AQB Atlas", "3D map, search, route", Color3.fromRGB(100, 210, 160), "WORLD"},
 			{"fly", "AQB Fly", "Small flight panel", Color3.fromRGB(90, 200, 255), "UTILITY"},
@@ -818,6 +817,7 @@ local function __AQB_launcher(noAuto)
 		}
 		if env.AQB_IS_OWNER then
 			defs[#defs + 1] = {"scanner", "AQB Scanner", "Scans, logs, AI brief", Color3.fromRGB(255, 80, 100), "OWNER"}
+			defs[#defs + 1] = {"codex", "AQB Codex", "Items, weapon compare, perks", Color3.fromRGB(255, 225, 130), "OWNER", new = true}
 			defs[#defs + 1] = {"intel", "AQB Intel", "Loot, players, session, log", Color3.fromRGB(255, 205, 90), "OWNER"}
 			defs[#defs + 1] = {"inspector", "AQB Inspector", "Click to inspect anything", Color3.fromRGB(255, 150, 80), "OWNER"}
 		end
