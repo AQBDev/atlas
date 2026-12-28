@@ -23,7 +23,6 @@ local __AQB_URLS = {
 	hopper   = "https://raw.githubusercontent.com/AQBDev/atlas/main/hobber",
 	codex    = "https://raw.githubusercontent.com/AQBDev/atlas/main/codex",
 	aimlab   = "https://raw.githubusercontent.com/AQBDev/atlas/main/aimlab",   -- owner only
-	survive  = "https://raw.githubusercontent.com/AQBDev/atlas/main/survive",
 	inspector = "https://raw.githubusercontent.com/AQBDev/atlas/main/inspector",   -- owner only
 	scanner  = "https://raw.githubusercontent.com/AQBDev/atlas/main/scanner",   -- owner only
 }
@@ -82,7 +81,7 @@ do
 		fly = {"AQB FLY", Color3.fromRGB(90, 200, 255)}, tools = {"AQB TOOLS", Color3.fromRGB(255, 190, 70)},
 		antilag = {"AQB ANTI-LAG", Color3.fromRGB(110, 240, 160)}, atlas = {"AQB ATLAS", Color3.fromRGB(100, 210, 160)}, intel = {"AQB INTEL", Color3.fromRGB(255, 205, 90)},
 		studio = {"AQB STUDIO", Color3.fromRGB(205, 130, 255)}, hopper = {"AQB HOPPER", Color3.fromRGB(120, 195, 255)},
-		codex = {"AQB CODEX", Color3.fromRGB(255, 225, 130)}, aimlab = {"AQB AIM LAB", Color3.fromRGB(255, 120, 200)}, survive = {"AQB SURVIVE", Color3.fromRGB(255, 120, 120)},
+		codex = {"AQB CODEX", Color3.fromRGB(255, 225, 130)}, aimlab = {"AQB AIM LAB", Color3.fromRGB(255, 120, 200)},
 		scanner = {"AQB SCANNER", Color3.fromRGB(255, 80, 100)}, inspector = {"AQB INSPECTOR", Color3.fromRGB(255, 150, 80)},
 	}
 	local function showLoader(key)
@@ -180,7 +179,7 @@ do
 		if (key == "scanner" or key == "inspector" or key == "intel" or key == "codex" or key == "aimlab") and not env.AQB_IS_OWNER then
 			return false
 		end
-		if (key == "ghost" or key == "survive") and ghostBlocked() then
+		if key == "ghost" and ghostBlocked() then
 			return false
 		end
 		env.AQB_SWITCHING = true
@@ -255,7 +254,7 @@ local function __AQB_launcher(noAuto)
 	local WHITE = Color3.new(1, 1, 1)
 	local ACCENT = Color3.fromRGB(120, 176, 255)
 	local FONT = "rbxasset://fonts/families/GothamSSm.json"
-	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, atlas = true, studio = true, hopper = true, survive = true}
+	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, tools = true, antilag = true, atlas = true, studio = true, hopper = true}
 	if env.AQB_IS_OWNER then KEYS.codex = true KEYS.aimlab = true KEYS.scanner = true KEYS.inspector = true KEYS.intel = true end
 
 	pcall(function()
@@ -553,7 +552,7 @@ local function __AQB_launcher(noAuto)
 	local warnLbl
 	local function launch(key)
 		if closed then return end
-		if (key == "ghost" or key == "survive") and game.PlaceId ~= (env.AQB_GHOST_PLACE or 132968288848774) then
+		if key == "ghost" and game.PlaceId ~= (env.AQB_GHOST_PLACE or 132968288848774) then
 			if warnLbl then pcall(function() warnLbl:Destroy() end) end
 			warnLbl = make("TextLabel", {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.fromOffset(520, 40), BackgroundColor3 = Color3.fromRGB(60, 10, 16), BackgroundTransparency = 0.1,
 				Text = "This script only works in Dead Signal. It can't be loaded in this game.", TextColor3 = Color3.fromRGB(255, 170, 170), ZIndex = 60, BorderSizePixel = 0}, gui)
@@ -673,7 +672,6 @@ local function __AQB_launcher(noAuto)
 			hopper = {Color3.fromRGB(110, 190, 255), Color3.fromRGB(60, 80, 220)},
 			aimlab = {Color3.fromRGB(255, 110, 200), Color3.fromRGB(120, 40, 150)},
 			codex = {Color3.fromRGB(255, 225, 130), Color3.fromRGB(190, 110, 40)},
-			survive = {Color3.fromRGB(255, 110, 110), Color3.fromRGB(150, 30, 70)},
 			inspector = {Color3.fromRGB(255, 140, 70), Color3.fromRGB(150, 40, 40)},
 			scanner = {Color3.fromRGB(255, 70, 90), Color3.fromRGB(110, 20, 60)},
 		}
@@ -813,11 +811,10 @@ local function __AQB_launcher(noAuto)
 		local p = newPanel("scripts", "SCRIPT HUB", PW, PH)
 		local GREY = Color3.fromRGB(165, 175, 198)
 		local defs = {
-			{"ghost", "Ghost Hub", "Dead Signal suite: ESP, gun, farm, teleports", Color3.fromRGB(130, 130, 255), "GAME", lock = true},
+			{"ghost", "Ghost Hub", "Dead Signal suite: ESP, gun, zombies, alerts", Color3.fromRGB(130, 130, 255), "GAME", lock = true},
 			{"streamer", "Ghost Streamer", "Hide names, faces and chat for recording", Color3.fromRGB(170, 180, 215), "GAME"},
 			{"combat", "AQB Combat", "Aimbot, ESP, speed, key binds. All maps", Color3.fromRGB(255, 110, 90), "COMBAT"},
 			{"hitbox", "AQB Hitbox", "Big hitboxes + ESP. All maps", Color3.fromRGB(70, 230, 160), "COMBAT"},
-			{"survive", "AQB Survive", "Needs, zombies, events. Dead Signal", Color3.fromRGB(255, 120, 120), "GAME", new = true, lock = true},
 			{"tools", "AQB Tools", "Radar, loot, spectate, waypoints", Color3.fromRGB(255, 190, 70), "WORLD"},
 			{"atlas", "AQB Atlas", "3D map, search, route", Color3.fromRGB(100, 210, 160), "WORLD"},
 			{"fly", "AQB Fly", "Small flight panel", Color3.fromRGB(90, 200, 255), "UTILITY"},
