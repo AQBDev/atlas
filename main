@@ -12,19 +12,11 @@ local __AQB_VERSION = "v3.5"
 local __AQB_URLS = {
 	ghost    = "https://raw.githubusercontent.com/AQBDev/atlas/main/ghost",
 	streamer = "https://raw.githubusercontent.com/AQBDev/atlas/main/streamer",
-	combat   = "https://raw.githubusercontent.com/AQBDev/atlas/main/combat",
-	hitbox   = "https://raw.githubusercontent.com/AQBDev/atlas/main/hitbox",
-	fly      = "https://raw.githubusercontent.com/AQBDev/atlas/main/fly",
-	antilag  = "https://raw.githubusercontent.com/AQBDev/atlas/main/antilag",
-	atlas    = "https://raw.githubusercontent.com/AQBDev/atlas/main/atlas",
-	intel    = "https://raw.githubusercontent.com/AQBDev/atlas/main/intel",
-	studio   = "https://raw.githubusercontent.com/AQBDev/atlas/main/Studio",
-	hopper   = "https://raw.githubusercontent.com/AQBDev/atlas/main/hobber",
-	codex    = "https://raw.githubusercontent.com/AQBDev/atlas/main/codex",
+	combat   = "https://raw.githubusercontent.com/AQBDev/atlas/main/combat",     -- Combat + Hitbox
+	move     = "https://raw.githubusercontent.com/AQBDev/atlas/main/move",       -- Fly + Anti-Lag
+	world    = "https://raw.githubusercontent.com/AQBDev/atlas/main/world",      -- Atlas + Hopper + Studio
 	overlay  = "https://raw.githubusercontent.com/AQBDev/atlas/main/overlay",
-	aimlab   = "https://raw.githubusercontent.com/AQBDev/atlas/main/aimlab",   -- owner only
-	inspector = "https://raw.githubusercontent.com/AQBDev/atlas/main/inspector",   -- owner only
-	scanner  = "https://raw.githubusercontent.com/AQBDev/atlas/main/scanner",   -- owner only
+	owner    = "https://raw.githubusercontent.com/AQBDev/atlas/main/owner",      -- owner only: Scanner, Inspector, Intel, Codex, Aim Lab
 }
 local __AQB_ASSETS = {
 	logo = "https://raw.githubusercontent.com/AQBDev/atlas/main/assets/aqb_logo.png",
@@ -94,12 +86,9 @@ do
 	-- ===== loading screen (same look as the menu) =====
 	local LOAD_NAMES = {
 		ghost = {"GHOST HUB", Color3.fromRGB(130, 130, 255)}, streamer = {"GHOST STREAMER", Color3.fromRGB(170, 180, 215)},
-		combat = {"AQB COMBAT", Color3.fromRGB(255, 110, 90)}, hitbox = {"AQB HITBOX", Color3.fromRGB(70, 230, 160)},
-		fly = {"AQB FLY", Color3.fromRGB(90, 200, 255)},
-		antilag = {"AQB ANTI-LAG", Color3.fromRGB(110, 240, 160)}, atlas = {"AQB ATLAS", Color3.fromRGB(100, 210, 160)}, intel = {"AQB INTEL", Color3.fromRGB(255, 205, 90)},
-		studio = {"AQB STUDIO", Color3.fromRGB(205, 130, 255)}, hopper = {"AQB HOPPER", Color3.fromRGB(120, 195, 255)},
-		overlay = {"AQB OVERLAY", Color3.fromRGB(110, 200, 255)}, codex = {"AQB CODEX", Color3.fromRGB(255, 225, 130)}, aimlab = {"AQB AIM LAB", Color3.fromRGB(255, 120, 200)},
-		scanner = {"AQB SCANNER", Color3.fromRGB(255, 80, 100)}, inspector = {"AQB INSPECTOR", Color3.fromRGB(255, 150, 80)},
+		combat = {"AQB COMBAT", Color3.fromRGB(255, 110, 90)}, move = {"AQB MOVE", Color3.fromRGB(90, 200, 255)},
+		world = {"AQB WORLD", Color3.fromRGB(100, 210, 160)}, overlay = {"AQB OVERLAY", Color3.fromRGB(110, 200, 255)},
+		owner = {"AQB OWNER", Color3.fromRGB(255, 205, 90)},
 	}
 	local function showLoader(key)
 		local nm = LOAD_NAMES[key] or {string.upper(tostring(key)), Color3.new(1, 1, 1)}
@@ -194,7 +183,7 @@ do
 	end
 	-- loads one AQB script from its link; whatever AQB script is running gets unloaded first
 	env.AQB_RUN = function(key)
-		if (key == "scanner" or key == "inspector" or key == "intel" or key == "codex" or key == "aimlab") and not env.AQB_IS_OWNER then
+		if key == "owner" and not env.AQB_IS_OWNER then
 			return false
 		end
 		if key == "ghost" and ghostBlocked() then
@@ -206,7 +195,7 @@ do
 		pcall(function() if env.AQB_EXTRA_UNLOAD then env.AQB_EXTRA_UNLOAD() end end)
 		env.AQB_LAUNCHER = true
 		env.AQB_ACTIVE = key
-		if key ~= "scanner" and key ~= "inspector" and key ~= "intel" and key ~= "aimlab" then
+		if key ~= "owner" then
 			startDoctor(key)
 		end
 		local loader
@@ -274,8 +263,8 @@ local function __AQB_launcher(noAuto)
 	local WHITE = Color3.new(1, 1, 1)
 	local ACCENT = Color3.fromRGB(120, 176, 255)
 	local FONT = "rbxasset://fonts/families/GothamSSm.json"
-	local KEYS = {ghost = true, streamer = true, combat = true, hitbox = true, fly = true, antilag = true, atlas = true, studio = true, hopper = true, overlay = true}
-	if env.AQB_IS_OWNER then KEYS.codex = true KEYS.aimlab = true KEYS.scanner = true KEYS.inspector = true KEYS.intel = true end
+	local KEYS = {ghost = true, streamer = true, combat = true, move = true, world = true, overlay = true}
+	if env.AQB_IS_OWNER then KEYS.owner = true end
 
 	pcall(function()
 		if env.AQB_LAUNCHER_GUI then
@@ -677,7 +666,9 @@ local function __AQB_launcher(noAuto)
 
 
 	-- ---------- logos (drawn with frames, one per script) ----------
+	local LOGO_ALIAS = {move = "fly", world = "atlas", owner = "scanner"}
 	local function logo(kind, par, S, x, y)
+		kind = LOGO_ALIAS[kind] or kind
 		local pal = {
 			ghost = {Color3.fromRGB(60, 110, 255), Color3.fromRGB(150, 80, 255)},
 			streamer = {Color3.fromRGB(120, 132, 168), Color3.fromRGB(50, 58, 88)},
@@ -851,21 +842,13 @@ local function __AQB_launcher(noAuto)
 		local defs = {
 			{"ghost", "Ghost Hub", "Dead Signal suite: ESP, gun, zombies, alerts", Color3.fromRGB(130, 130, 255), "GAME", lock = true},
 			{"streamer", "Ghost Streamer", "Hide names, faces and chat for recording", Color3.fromRGB(170, 180, 215), "GAME"},
-			{"combat", "AQB Combat", "Aimbot, ESP, speed, key binds. All maps", Color3.fromRGB(255, 110, 90), "COMBAT"},
-			{"hitbox", "AQB Hitbox", "Big hitboxes + ESP. All maps", Color3.fromRGB(70, 230, 160), "COMBAT"},
-			{"atlas", "AQB Atlas", "3D map, search, route", Color3.fromRGB(100, 210, 160), "WORLD"},
-			{"fly", "AQB Fly", "Small flight panel", Color3.fromRGB(90, 200, 255), "UTILITY"},
-			{"studio", "AQB Studio", "Cinematic camera", Color3.fromRGB(205, 130, 255), "UTILITY"},
-			{"overlay", "AQB Overlay", "Keys, mouse, FPS, ping on screen", Color3.fromRGB(110, 200, 255), "UTILITY", new = true},
-			{"hopper", "AQB Hopper", "Find and join servers", Color3.fromRGB(120, 195, 255), "UTILITY"},
-			{"antilag", "AQB Anti-Lag", "Less graphics, more FPS", Color3.fromRGB(110, 240, 160), "UTILITY"},
+			{"combat", "AQB Combat", "Aimbot, ESP, hitbox, key binds", Color3.fromRGB(255, 110, 90), "COMBAT"},
+			{"move", "AQB Move", "Fly and Anti-Lag", Color3.fromRGB(90, 200, 255), "UTILITY"},
+			{"world", "AQB World", "3D map, servers, cinematic camera", Color3.fromRGB(100, 210, 160), "WORLD"},
+			{"overlay", "AQB Overlay", "Keys, mouse, FPS, ping on screen", Color3.fromRGB(110, 200, 255), "UTILITY"},
 		}
 		if env.AQB_IS_OWNER then
-			defs[#defs + 1] = {"scanner", "AQB Scanner", "Scans, logs, AI brief", Color3.fromRGB(255, 80, 100), "OWNER"}
-			defs[#defs + 1] = {"aimlab", "AQB Aim Lab", "Why does the aimbot fail? Diagnostics", Color3.fromRGB(255, 120, 200), "OWNER", new = true}
-			defs[#defs + 1] = {"codex", "AQB Codex", "Items, weapon compare, perks", Color3.fromRGB(255, 225, 130), "OWNER", new = true}
-			defs[#defs + 1] = {"intel", "AQB Intel", "Loot, players, session, log", Color3.fromRGB(255, 205, 90), "OWNER"}
-			defs[#defs + 1] = {"inspector", "AQB Inspector", "Click to inspect anything", Color3.fromRGB(255, 150, 80), "OWNER"}
+			defs[#defs + 1] = {"owner", "AQB Owner", "Scanner, Inspector, Intel, Codex, Aim Lab", Color3.fromRGB(255, 205, 90), "OWNER"}
 		end
 		local cats = {"ALL", "FAVORITES", "GAME", "COMBAT", "WORLD", "UTILITY"}
 		if env.AQB_IS_OWNER then cats[#cats + 1] = "OWNER" end
