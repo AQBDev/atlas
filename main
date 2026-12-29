@@ -1,4 +1,3 @@
--- AQB HUB v3.5 MAIN  (loader only: the menu and every script are downloaded from their own links)
 local url = "https://raw.githubusercontent.com/AQBDev/atlas/main/menu"
 local function say(t)
 	pcall(function()
